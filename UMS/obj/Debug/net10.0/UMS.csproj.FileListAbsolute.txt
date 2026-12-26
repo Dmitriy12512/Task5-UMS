@@ -174,7 +174,6 @@ C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.
 C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\scopedcss\bundle\UMS.styles.css
 C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\scopedcss\projectbundle\UMS.bundle.scp.css
-C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\compressed\3wzqmypxd6-{0}-b9sayid5wm-b9sayid5wm.gz
 C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\compressed\l4angxotbl-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\compressed\4uqvlqy06u-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\compressed\3kgq8f0ieh-{0}-bqjiyaj88i-bqjiyaj88i.gz
@@ -249,3 +248,5 @@ C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.
 C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\UMS.pdb
 C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\UMS.genruntimeconfig.cache
 C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\ref\UMS.dll
+C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\UMS.sourcelink.json
+C:\Users\Djeme\OneDrive\Desktop\inrernship\Task 5\Task5-UMS\UMS\obj\Debug\net10.0\compressed\3wzqmypxd6-{0}-h8lf9ljls2-h8lf9ljls2.gz
