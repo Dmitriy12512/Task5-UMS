@@ -19,7 +19,7 @@ public class AccountController (UserService userService) : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction("Index", "Users");
+            return RedirectToAction("UMS", "User");
         }
         
         return View();
@@ -38,6 +38,7 @@ public class AccountController (UserService userService) : Controller
         if (user is null)
         {
             ModelState.AddModelError(string.Empty, "Invalid email or password, or account is blocked.");
+            return View(model);
         }
 
         var claims = new List<Claim>
@@ -60,7 +61,7 @@ public class AccountController (UserService userService) : Controller
             authProperties
         );
 
-        return RedirectToAction("Index", "Users");
+        return RedirectToAction("UMS", "User");
     }
 
     [HttpGet]
@@ -68,7 +69,7 @@ public class AccountController (UserService userService) : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction("Index", "Users");
+            return RedirectToAction("UMS", "User");
         }
         
         return View();
@@ -90,7 +91,7 @@ public class AccountController (UserService userService) : Controller
             return View(model);
         }
 
-        TempData["Success"] = "Regi stration successful! You can now sign in to the system.";
+        TempData["Success"] = "Registration successful! You can now sign in to the system.";
         return RedirectToAction(nameof(Login));
     }
 

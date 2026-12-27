@@ -30,3 +30,24 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.validation-summary-errors {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    text-align: center;
+}
+
+.validation-summary-errors ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.alert {
+  display: flex;
+    align-items: center;
+}
+
+.btn-close { height: auto; }

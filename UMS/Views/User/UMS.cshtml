@@ -1,0 +1,140 @@
+@using Humanizer
+@using UMS.Models
+@model UMS.ViewModels.UsersTableViewModel
+@{
+    ViewData["Title"] = "Users";
+
+    string NextDir(string col) =>
+        Model.Sort == col && Model.SortDir == "asc" ? "desc" : "asc";
+
+    string SortIcon(string col) =>
+        Model.Sort != col ? "" : (Model.SortDir == "asc" ? "bi-arrow-up" : "bi-arrow-down");
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+        <div class="btn-toolbar gap-2" role="toolbar" aria-label="User actions">
+            <button type="submit"
+                    form="usersForm"
+                    formaction="@Url.Action("Block", "User")"
+                    class="btn btn-outline-primary btn-sm js-requires-selection"
+                    disabled
+                    data-bs-toggle="tooltip"
+                    title="Block selected users">
+                <i class="bi bi-lock me-1"></i>Block
+            </button>
+            <button type="submit"
+                    form="usersForm"
+                    formaction="@Url.Action("Unblock", "User")"
+                    class="btn btn-outline-primary btn-sm js-requires-selection"
+                    disabled
+                    data-bs-toggle="tooltip"
+                    title="Unblock selected users"
+                    aria-label="Unblock">
+                <i class="bi bi-unlock"></i>
+            </button>
+            <button type="submit"
+                    form="usersForm"
+                    formaction="@Url.Action("Delete", "User")"
+                    class="btn btn-outline-danger btn-sm js-requires-selection"
+                    disabled
+                    data-bs-toggle="tooltip"
+                    title="Delete selected users"
+                    aria-label="Delete">
+                <i class="bi bi-trash"></i>
+            </button>
+            <button type="submit"
+                    form="usersForm"
+                    formaction="@Url.Action("DeleteUnverified", "User")"
+                    class="btn btn-outline-danger btn-sm"
+                    data-bs-toggle="tooltip"
+                    title="Delete all unverified users"
+                    aria-label="Delete unverified">
+                <i class="bi bi-person-x"></i>
+            </button>
+        </div>
+
+        <form method="get" asp-action="UMS" class="d-flex gap-2" style="max-width: 240px;">
+            <input type="hidden" name="sort" value="@Model.Sort" />
+            <input type="hidden" name="sortDir" value="@Model.SortDir" />
+            <input type="text" name="filter" value="@Model.Filter" class="form-control form-control-sm" placeholder="Filter" />
+        </form>
+    </div>
+
+    <form id="usersForm" method="post">
+        @Html.AntiForgeryToken()
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">
+                            <input type="checkbox" id="selectAll" class="form-check-input" aria-label="Select all users" />
+                        </th>
+                        <th>
+                            <a asp-action="UMS" asp-route-sort="name" asp-route-sortDir="@NextDir("name")" asp-route-filter="@Model.Filter" class="text-decoration-none text-reset">
+                                Name <i class="bi @SortIcon("name") small"></i>
+                            </a>
+                        </th>
+                        <th>
+                            <a asp-action="UMS" asp-route-sort="email" asp-route-sortDir="@NextDir("email")" asp-route-filter="@Model.Filter" class="text-decoration-none text-reset">
+                                Email <i class="bi @SortIcon("email") small"></i>
+                            </a>
+                        </th>
+                        <th>
+                            <a asp-action="UMS" asp-route-sort="status" asp-route-sortDir="@NextDir("status")" asp-route-filter="@Model.Filter" class="text-decoration-none text-reset">
+                                Status <i class="bi @SortIcon("status") small"></i>
+                            </a>
+                        </th>
+                        <th>
+                            <a asp-action="UMS" asp-route-sort="lastlogin" asp-route-sortDir="@NextDir("lastlogin")" asp-route-filter="@Model.Filter" class="text-decoration-none text-reset">
+                                Last Login <i class="bi @SortIcon("lastlogin") small"></i>
+                            </a>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Users.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-body-secondary py-4">No users found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var user in Model.Users)
+                        {
+                            var isBlocked = user.Status == Status.Blocked;
+                            <tr class="@(isBlocked ? "text-body-secondary text-decoration-line-through" : "")">
+                                <td>
+                                    <input type="checkbox" name="uIds" value="@user.Id" class="form-check-input js-row-checkbox" aria-label="Select @user.Email" />
+                                </td>
+                                <td>
+                                    <div class="fw-medium">@user.Name</div>
+                                    <div class="small text-body-secondary">@(string.IsNullOrWhiteSpace(user.Position) ? "N/A" : user.Position)</div>
+                                </td>
+                                <td>@user.Email</td>
+                                <td>@user.Status</td>
+                                <td>
+                                    @if (user.LastLogin.HasValue)
+                                    {
+                                        <span data-bs-toggle="tooltip" title="@user.LastLogin.Value.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")">
+                                            @user.LastLogin.Value.Humanize()
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-body-secondary">Never</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/users-table.js" asp-append-version="true"></script>
+}
