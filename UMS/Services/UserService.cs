@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 using UMS.Data;
 using UMS.Models;
 using UMS.ViewModels;
@@ -9,7 +10,7 @@ public class UserService(AppDbContext context)
 {
     private readonly AppDbContext _context = context;
 
-    public async Task<bool> RegisterAsync(RegisterViewModel model, CancellationToken cancellationToken = default)
+    public async Task<bool> RegisterAsync(RegisterViewModel model, string verificationToken, CancellationToken cancellationToken = default)
     {
         var user = new User
         {
@@ -17,7 +18,8 @@ public class UserService(AppDbContext context)
             Position = model.Position?.Trim(),
             Email = model.Email.Trim().ToLowerInvariant(),
             PHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
-            Status = Status.Unverified
+            Status = Status.Unverified,
+            EVToken = HashToken(verificationToken)
         };
 
         _context.Users.Add(user);
@@ -31,6 +33,39 @@ public class UserService(AppDbContext context)
         {
             return false;
         }
+    }
+
+    public async Task<bool> VerifyEmailAsync( string token, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(token))
+            return false;
+
+        var tokenHash = HashToken(token);
+        var user = await _context.Users
+            .FirstOrDefaultAsync(u => u.EVToken == tokenHash, cancellationToken);
+
+        if (user is null)
+            return false;
+
+        if (user.Status == Status.Blocked)
+        {
+            return false;
+        }
+
+        if (user.Status == Status.Unverified)
+        {
+            user.Status = Status.Active;
+        }
+
+        user.EVToken = null;
+        await _context.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private static string HashToken(string token)
+    {
+        var hash = SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token));
+        return Convert.ToHexString(hash);
     }
 
     public async Task<User?> LoginAsync (LoginViewModel model, CancellationToken cancellationToken = default)
