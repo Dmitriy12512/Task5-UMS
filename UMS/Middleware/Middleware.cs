@@ -13,10 +13,10 @@ public class Middleware(RequestDelegate next)
 
     private static readonly string[] ExcludedPrefixes =
     [
-        "/Account/Login",
-        "/Account/Registration",
-        "/Account/Logout",
-        "/Account/VerifyEmail",
+        "/Login",
+        "/Register",
+        "/Logout",
+        "/VerifyEmail",
         "/css",
         "/js",
         "/lib",
@@ -65,6 +65,6 @@ public class Middleware(RequestDelegate next)
     private static async Task SignOutAndRedirect(HttpContext context)
     {
         await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        context.Response.Redirect("/Account/Login");
+        context.Response.Redirect("/Login");
     }
 }

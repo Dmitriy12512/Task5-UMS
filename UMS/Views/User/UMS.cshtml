@@ -11,7 +11,7 @@
         Model.Sort != col ? "" : (Model.SortDir == "asc" ? "bi-arrow-up" : "bi-arrow-down");
 }
 
-<div class="card shadow-sm">
+<div class="card app-users-card">
     <div class="card-header bg-body d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
         <div class="btn-toolbar gap-2" role="toolbar" aria-label="User actions">
             <button type="submit"
@@ -104,12 +104,12 @@
                         foreach (var user in Model.Users)
                         {
                             var isBlocked = user.Status == Status.Blocked;
-                            <tr class="@(isBlocked ? "text-body-secondary text-decoration-line-through" : "")">
+                            <tr>
                                 <td>
                                     <input type="checkbox" name="uIds" value="@user.Id" class="form-check-input js-row-checkbox" aria-label="Select @user.Email" />
                                 </td>
                                 <td>
-                                    <div class="fw-medium">@user.Name</div>
+                                    <div class="fw-medium @(isBlocked ? "text-body-secondary text-decoration-line-through" : "")">@user.Name</div>
                                     <div class="small text-body-secondary">@(string.IsNullOrWhiteSpace(user.Position) ? "N/A" : user.Position)</div>
                                 </td>
                                 <td>@user.Email</td>

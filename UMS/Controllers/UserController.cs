@@ -10,7 +10,12 @@ public class UserController(UserService userService) : Controller
 {
     private readonly UserService _userService = userService;
 
+    [AllowAnonymous]
+    [HttpGet("/")]
+    public IActionResult Index() => Redirect("/Home");
+
     [HttpGet]
+    [Route("/Home", Name = "home")]
     public async Task<IActionResult> UMS (string? sort, string? sortDir, string? filter, CancellationToken cancellationToken)
     {
         var aSort = string.IsNullOrWhiteSpace(sort) ? "lastlogin" : sort.ToLowerInvariant();

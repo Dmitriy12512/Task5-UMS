@@ -10,7 +10,7 @@ public class RegisterViewModel
     public string? Position { get; set; }
 
     [Required]
-    [EmailAddress]
+    [EmailAddress(ErrorMessage = "Please, enter a valid email address")]
     [Display(Name = "Email")]
     public string Email { get; set; } = null!;
 

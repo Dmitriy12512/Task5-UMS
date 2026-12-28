@@ -16,15 +16,17 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
     private readonly EmailQueue _emailQueue = emailQueue;
 
     [HttpGet]
+    [Route("/Login", Name = "login")]
     public IActionResult Login()
     {
         if (User.Identity?.IsAuthenticated == true) 
-            return RedirectToAction("UMS", "User");
+            return RedirectToRoute("home");
         
         return View();
     }
     
     [HttpPost]
+    [Route("/Login", Name = "login-post")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model, CancellationToken cancellationToken)
     {
@@ -58,19 +60,21 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
             authProperties
         );
 
-        return RedirectToAction("UMS", "User");
+        return RedirectToRoute("home");
     }
 
     [HttpGet]
+    [Route("/Register", Name = "register")]
     public IActionResult Registration ()
     {
         if (User.Identity?.IsAuthenticated == true) 
-            return RedirectToAction("UMS", "User");
+            return RedirectToRoute("home");
          
         return View();
     }
 
     [HttpPost]
+    [Route("/Register", Name = "register-post")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Registration (RegisterViewModel model, CancellationToken cancellationToken)
     {
@@ -89,11 +93,7 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
             return View(model);
         }
 
-        var verifyUrl = Url.Action(
-            nameof(VerifyEmail),
-            "Account",
-            new { token = verificationToken },
-            Request.Scheme);
+        var verifyUrl = Url.Link("verify-email", new { token = verificationToken });
 
         if (string.IsNullOrWhiteSpace(verifyUrl)) 
             throw new InvalidOperationException("Could not generate the email verification URL.");
@@ -104,12 +104,13 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
             model.Name.Trim(),
             verifyUrl));
 
-        TempData["Success"] = "Registration successful! You can now sign in to the system.";
-        return RedirectToAction(nameof(Login));
+        TempData["Success"] = "Registration successful! You can now sign in to the system. Verefication letter has been sent to your email.";
+        return RedirectToRoute("login");
     }
 
     [HttpGet]
     [AllowAnonymous]
+    [Route("/VerifyEmail", Name = "verify-email")]
     public async Task<IActionResult> VerifyEmail(string token, CancellationToken cancellationToken)
     {
 
@@ -118,18 +119,19 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
         if (!verified)
         {
             TempData["Error"] = "The verification link is invalid or has already been used.";
-            return RedirectToAction(nameof(Login));
+            return RedirectToRoute("login");
         }
 
         TempData["Success"] = "Email verified successfully.";
-        return RedirectToAction(nameof(Login));
+        return RedirectToRoute("login");
     }
 
     [HttpPost]
+    [Route("/Logout", Name = "logout")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        return RedirectToAction(nameof(Login));
+        return RedirectToRoute("login");
     }
 }

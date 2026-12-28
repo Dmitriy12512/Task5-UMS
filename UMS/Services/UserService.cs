@@ -48,7 +48,7 @@ public class UserService(AppDbContext db)
             return false;
 
         if (user.Status == Status.Unverified)
-            user.Status = Status.Active;
+            user.Status = Status.Verified;
 
         user.EVToken = null;
         await _db.SaveChangesAsync(cancellationToken);
@@ -122,7 +122,9 @@ public class UserService(AppDbContext db)
         return await _db.Users
             .Where(u => uId.Contains(u.Id))
             .ExecuteUpdateAsync(
-                set => set.SetProperty(u => u.Status, Status.Active),
+                set => set.SetProperty(
+                    u => u.Status,
+                    u => u.EVToken == null ? Status.Verified : Status.Unverified),
                 cancellationToken);
     }
 
