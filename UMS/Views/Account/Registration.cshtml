@@ -1,0 +1,61 @@
+@model UMS.ViewModels.RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Create account";
+}
+
+
+
+<div class="auth-form-wrap auth-register">
+    <div class="auth-header">
+        <div class="auth-text">
+            <h1>Create an account</h1>
+            <p class="auth-subtitle">Enter your details to get started</p>
+        </div>
+        <a class="auth-close" href="/Login" aria-label="Close registration and return to sign in" title="Back to sign-in">&times;</a>
+    </div>
+    
+
+    <form action="/Register" method="post" novalidate class="auth-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger auth-message" role="alert"></div>
+
+        <div class="auth-field">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" placeholder="John Doe" autocomplete="name" />
+            <span asp-validation-for="Name" class="text-danger field-error"></span>
+        </div>
+
+        <div class="auth-field">
+            <label asp-for="Position" class="form-label">Position <span class="optional">(optional)</span></label>
+            <input asp-for="Position" class="form-control" placeholder="Position, organization" autocomplete="organization-title" />
+            <span asp-validation-for="Position" class="text-danger field-error"></span>
+        </div>
+
+        <div class="auth-field">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" placeholder="name@example.com" autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger field-error"></span>
+        </div>
+
+        <div class="auth-field">
+            <label asp-for="Password" class="form-label"></label>
+            <div class="auth-password-wrap">
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <button type="button"
+                        class="auth-password-toggle password-toggle"
+                        aria-label="Show password"
+                        title="Show password">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+            </div>
+            <span asp-validation-for="Password" class="text-danger field-error"></span>
+        </div>
+
+        <button type="submit" class="btn auth-submit">Create account</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

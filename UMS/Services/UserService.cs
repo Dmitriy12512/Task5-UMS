@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.Security.Cryptography;
 using UMS.Data;
 using UMS.Models;
@@ -6,9 +7,9 @@ using UMS.ViewModels;
 
 namespace UMS.Services;
 
-public class UserService(AppDbContext context)
+public class UserService(AppDbContext db)
 {
-    private readonly AppDbContext _context = context;
+    private readonly AppDbContext _db = db;
 
     public async Task<bool> RegisterAsync(RegisterViewModel model, string verificationToken, CancellationToken cancellationToken = default)
     {
@@ -22,14 +23,14 @@ public class UserService(AppDbContext context)
             EVToken = HashToken(verificationToken)
         };
 
-        _context.Users.Add(user);
+        _db.Users.Add(user);
 
         try
         {
-            await _context.SaveChangesAsync(cancellationToken);
+            await _db.SaveChangesAsync(cancellationToken);
             return true;
         }
-        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: "23505" })
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
             return false;
         }
@@ -41,24 +42,17 @@ public class UserService(AppDbContext context)
             return false;
 
         var tokenHash = HashToken(token);
-        var user = await _context.Users
+        var user = await _db.Users
             .FirstOrDefaultAsync(u => u.EVToken == tokenHash, cancellationToken);
 
-        if (user is null)
+        if (user is null || user.Status == Status.Blocked)
             return false;
-
-        if (user.Status == Status.Blocked)
-        {
-            return false;
-        }
 
         if (user.Status == Status.Unverified)
-        {
-            user.Status = Status.Active;
-        }
+            user.Status = Status.Verified;
 
         user.EVToken = null;
-        await _context.SaveChangesAsync(cancellationToken);
+        await _db.SaveChangesAsync(cancellationToken);
         return true;
     }
 
@@ -71,28 +65,22 @@ public class UserService(AppDbContext context)
     public async Task<User?> LoginAsync (LoginViewModel model, CancellationToken cancellationToken = default)
     {
         var email = model.Email.Trim().ToLowerInvariant();
-        var user = await _context.Users.FirstOrDefaultAsync (
+        var user = await _db.Users.FirstOrDefaultAsync (
             candidate => candidate.Email == email, 
             cancellationToken);
         
-        if (user is null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PHash))
-        {
+        if (user is null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PHash) || user.Status == Status.Blocked)
             return null;
-        }
-        if (user.Status == Status.Blocked)
-        {
-            return null;
-        }
 
         user.LastLogin = DateTime.UtcNow;
-        await _context.SaveChangesAsync(cancellationToken);
+        await _db.SaveChangesAsync(cancellationToken);
 
         return user;
     }
 
-    public async Task<List<User>> GetUsersAsync (string? sort, string? sortDir, string? filter, CancellationToken cancellationToken = default)
+    public async Task<List<User>> GetUsers (string? sort, string? sortDir, string? filter, CancellationToken cancellationToken = default)
     {
-        var query = _context.Users.AsNoTracking();
+        var query = _db.Users.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(filter))
         {
@@ -115,40 +103,45 @@ public class UserService(AppDbContext context)
         return await query.ToListAsync(cancellationToken);
     }
 
-    public async Task<int> BlockUserAsync(int[] uId, CancellationToken cancellationToken = default)
+    public async Task<int> BlockUsers(int[] uId, CancellationToken cancellationToken = default)
     {
-        if (uId.Length == 0) return 0;
+        if (uId.Length == 0) 
+            return 0;
 
-        return await _context.Users
+        return await _db.Users
             .Where(u => uId.Contains(u.Id))
             .ExecuteUpdateAsync(
                 set => set.SetProperty(u => u.Status, Status.Blocked),
                 cancellationToken);
     }
 
-    public async Task<int> UnblockUserAsync(int[] uId, CancellationToken cancellationToken = default)
+    public async Task<int> UnblockUsers(int[] uId, CancellationToken cancellationToken = default)
     {
-        if (uId.Length == 0) return 0;
+        if (uId.Length == 0) 
+            return 0;
 
-        return await _context.Users
+        return await _db.Users
             .Where(u => uId.Contains(u.Id))
             .ExecuteUpdateAsync(
-                set => set.SetProperty(u => u.Status, Status.Active),
+                set => set.SetProperty(
+                    u => u.Status,
+                    u => u.EVToken == null ? Status.Verified : Status.Unverified),
                 cancellationToken);
     }
 
     public async Task<int> DeleteUsers (int[] uId, CancellationToken cancellationToken = default)
     {
-        if (uId.Length == 0) return 0;
+        if (uId.Length == 0) 
+            return 0;
 
-        return await _context.Users
+        return await _db.Users
             .Where(u => uId.Contains(u.Id))
             .ExecuteDeleteAsync(cancellationToken);
     }
 
     public async Task<int> DeleteUnverified (CancellationToken cancellationToken = default)
     {
-        return await _context.Users
+        return await _db.Users
             .Where(u => u.Status == Status.Unverified)
             .ExecuteDeleteAsync(cancellationToken);
     }

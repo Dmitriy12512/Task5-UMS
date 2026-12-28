@@ -4,7 +4,7 @@ namespace UMS.ViewModels;
 public class LoginViewModel
 {
     [Required]
-    [EmailAddress]
+    [EmailAddress(ErrorMessage = "Please, enter a valid email address")]
     [Display(Name = "Email")]
     public string Email { get; set; } = null!;
 

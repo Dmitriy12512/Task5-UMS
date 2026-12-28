@@ -22,7 +22,7 @@ public class SmtpEmailSender(IOptions<SmtpSettings> settings) : IEmailSender
             TextBody = $"""
                 Hi {userName},
 
-                Please verify your email address by opening the link below:
+                Please verify your email address by clicking the link below:
                 {verifyUrl}
 
                 If you did not create an account, you can ignore this email.
@@ -45,10 +45,8 @@ public class SmtpEmailSender(IOptions<SmtpSettings> settings) : IEmailSender
         await client.ConnectAsync(_settings.Host, _settings.Port, socketOptions, cancellationToken);
 
         if (!string.IsNullOrWhiteSpace(_settings.Username))
-        {
             await client.AuthenticateAsync(_settings.Username, _settings.Password, cancellationToken);
-        }
-
+        
         await client.SendAsync(message, cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);
     }
