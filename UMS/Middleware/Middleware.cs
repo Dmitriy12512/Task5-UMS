@@ -14,7 +14,7 @@ public class Middleware(RequestDelegate next)
     private static readonly string[] ExcludedPrefixes =
     [
         "/Account/Login",
-        "/Account/Register",
+        "/Account/Registration",
         "/Account/Logout",
         "/Account/VerifyEmail",
         "/css",
@@ -31,10 +31,10 @@ public class Middleware(RequestDelegate next)
             return;
         }
 
-        var idClaim = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!int.TryParse(idClaim, out var userId))
+        var ClaimId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(ClaimId, out var userId))
         {
-            await SignOutAndRedirectAsync(context);
+            await SignOutAndRedirect(context);
             return;
         }
 
@@ -46,10 +46,9 @@ public class Middleware(RequestDelegate next)
 
         if (status is null || status == Status.Blocked)
         {
-            await SignOutAndRedirectAsync(context);
+            await SignOutAndRedirect(context);
             return;
         }
-
         await _next(context);
     }
 
@@ -57,16 +56,13 @@ public class Middleware(RequestDelegate next)
     {
         foreach (var prefix in ExcludedPrefixes)
         {
-            if (path.StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase))
-            {
+            if (path.StartsWithSegments(prefix, StringComparison.OrdinalIgnoreCase)) 
                 return true;
-            }
         }
-
         return false;
     }
 
-    private static async Task SignOutAndRedirectAsync(HttpContext context)
+    private static async Task SignOutAndRedirect(HttpContext context)
     {
         await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         context.Response.Redirect("/Account/Login");

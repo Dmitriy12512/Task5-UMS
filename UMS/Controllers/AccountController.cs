@@ -18,10 +18,8 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
     [HttpGet]
     public IActionResult Login()
     {
-        if (User.Identity?.IsAuthenticated == true)
-        {
+        if (User.Identity?.IsAuthenticated == true) 
             return RedirectToAction("UMS", "User");
-        }
         
         return View();
     }
@@ -30,11 +28,9 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid)
-        {
+        if (!ModelState.IsValid) 
             return View(model);
-        }
-
+        
         var user = await _userService.LoginAsync(model, cancellationToken);
         if (user is null)
         {
@@ -66,24 +62,20 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
     }
 
     [HttpGet]
-    public IActionResult Register()
+    public IActionResult Registration ()
     {
-        if (User.Identity?.IsAuthenticated == true)
-        {
+        if (User.Identity?.IsAuthenticated == true) 
             return RedirectToAction("UMS", "User");
-        }
-        
+         
         return View();
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Registration (RegisterViewModel model, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid)
-        {
+        if (!ModelState.IsValid) 
             return View(model);
-        }
 
         var verificationToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
             .TrimEnd('=')
@@ -103,10 +95,9 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
             new { token = verificationToken },
             Request.Scheme);
 
-        if (string.IsNullOrWhiteSpace(verifyUrl))
-        {
+        if (string.IsNullOrWhiteSpace(verifyUrl)) 
             throw new InvalidOperationException("Could not generate the email verification URL.");
-        }
+        
 
         _emailQueue.Enqueue(new EmailJob(
             model.Email.Trim().ToLowerInvariant(),
