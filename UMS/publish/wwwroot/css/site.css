@@ -425,3 +425,10 @@ body.app-page {
     display: none;
   }
 }
+
+@media (max-width: 500px) {
+
+  .app-greeting {
+    display: none;
+  }
+}
