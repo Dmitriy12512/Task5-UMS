@@ -4,6 +4,7 @@ namespace UMS.ViewModels;
 public class RegisterViewModel
 {
     [Required]
+    [StringLength(70, MinimumLength = 2, ErrorMessage = "Please, enter a valid name")]
     [Display(Name = "Name")]
     public string Name { get; set; } = null!;
 

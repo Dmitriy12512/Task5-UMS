@@ -104,7 +104,7 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
             model.Name.Trim(),
             verifyUrl));
 
-        TempData["Success"] = "Registration successful! You can now sign in to the system. Verefication letter has been sent to your email.";
+        TempData["Success"] = "Registration successful! You can now sign in to the system. Email has been sent to Mailtrap";
         return RedirectToRoute("login");
     }
 
@@ -118,7 +118,7 @@ public class AccountController (UserService userService, EmailQueue emailQueue) 
 
         if (!verified)
         {
-            TempData["Error"] = "The verification link is invalid or has already been used.";
+            TempData["Error"] = "The verification link is invalid or has already been used or you have been blocked.";
             return RedirectToRoute("login");
         }
 
